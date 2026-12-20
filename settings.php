@@ -37,4 +37,9 @@ if ($hassiteconfig) {
                                                     get_string('anypage', 'auth_relogin'),
                                                     get_string('anypage_help', 'auth_relogin'),
                                                     1));
+
+    $settings->add(new admin_setting_configduration('auth_relogin/cookielifetime',
+                                                    get_string('cookielifetime', 'auth_relogin'),
+                                                    get_string('cookielifetime_help', 'auth_relogin'),
+                                                    30 * DAYSECS, DAYSECS));
 }
