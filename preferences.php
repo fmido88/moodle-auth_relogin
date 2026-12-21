@@ -30,9 +30,7 @@ require_login(null, false);
 if (isguestuser()) {
     throw new \moodle_exception('noguest');
 }
-if (!is_enabled_auth('relogin') || !remember::is_user_choice_enabled()) {
-    throw new \moodle_exception('userchoicedisabled', 'auth_relogin');
-}
+$canchoose = is_enabled_auth('relogin') && remember::is_user_choice_enabled();
 
 $url = new moodle_url('/auth/relogin/preferences.php');
 $preferencesurl = new moodle_url('/user/preferences.php');
@@ -45,6 +43,15 @@ $PAGE->set_title(get_string('rememberme', 'auth_relogin'));
 $PAGE->set_heading(fullname($USER));
 $PAGE->navbar->add(get_string('preferences'), $preferencesurl);
 $PAGE->navbar->add(get_string('rememberme', 'auth_relogin'), $url);
+
+if (!$canchoose) {
+    echo $OUTPUT->header();
+    echo $OUTPUT->heading(get_string('rememberme', 'auth_relogin'));
+    echo $OUTPUT->notification(get_string('userchoicedisabled', 'auth_relogin'), \core\output\notification::NOTIFY_INFO);
+    echo $OUTPUT->continue_button($preferencesurl);
+    echo $OUTPUT->footer();
+    exit;
+}
 
 $form = new \auth_relogin\form\preferences($url);
 $current = remember::get_user_preference($USER->id);

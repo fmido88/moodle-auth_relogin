@@ -41,6 +41,17 @@ class observer {
      * @return void
      */
     public static function save_cookies(\core\event\user_loggedin $event) {
+        self::handle_login($event, (string)session_id());
+    }
+
+    /**
+     * Set or clear the relogin cookie for a login in the session with that id.
+     *
+     * @param \core\event\user_loggedin $event
+     * @param string $sid The PHP session id, empty without a browser session.
+     * @return void
+     */
+    public static function handle_login(\core\event\user_loggedin $event, string $sid): void {
         global $CFG;
         require_once($CFG->dirroot . '/auth/relogin/auth.php');
 
@@ -49,8 +60,7 @@ class observer {
         }
 
         // Without a browser session (CLI, web services) there is no cookie to set.
-        $sid = session_id();
-        if (empty($sid)) {
+        if ($sid === '') {
             return;
         }
 

@@ -27,18 +27,18 @@ namespace auth_relogin;
  */
 final class observer_test extends \advanced_testcase {
 
-    /** @var string The PHP session id before the test, restored afterwards. */
-    private $originalsid = '';
+    /** @var string The session id the simulated login happens in, empty for none. */
+    private string $sid = '';
 
     /**
-     * Enable the plugin and start from a clean cookie jar, with no PHP session id.
+     * Enable the plugin and start from a clean cookie jar, with no session id.
      *
      * @return void
      */
     protected function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
-        $this->originalsid = session_id();
+        $this->sid = '';
         $_COOKIE = [];
         $_POST = [];
         $_GET = [];
@@ -46,7 +46,7 @@ final class observer_test extends \advanced_testcase {
     }
 
     /**
-     * Clean up the cookie jar, the request data, the PHP session id and the observers.
+     * Clean up the cookie jar, the request data and the observers.
      *
      * @return void
      */
@@ -54,32 +54,18 @@ final class observer_test extends \advanced_testcase {
         $_COOKIE = [];
         $_POST = [];
         $_GET = [];
-        try {
-            @session_id($this->originalsid);
-        } catch (\Throwable $e) {
-            // Nothing to restore if the id could never be changed.
-            unset($e);
-        }
         \core\event\manager::phpunit_reset();
         parent::tearDown();
     }
 
     /**
-     * Give the process a PHP session id, as a web request has. Skips the test if PHP refuses.
+     * Simulate a login in a browser session, as a web request has.
      *
      * @return string The session id.
      */
     private function start_session_id(): string {
-        $sid = md5(random_string());
-        try {
-            @session_id($sid);
-        } catch (\Throwable $e) {
-            $this->markTestSkipped('The PHP session id cannot be set in this environment: ' . $e->getMessage());
-        }
-        if (session_id() !== $sid) {
-            $this->markTestSkipped('The PHP session id cannot be set in this environment.');
-        }
-        return $sid;
+        $this->sid = md5(random_string());
+        return $this->sid;
     }
 
     /**
@@ -110,11 +96,13 @@ final class observer_test extends \advanced_testcase {
         if ($method !== null) {
             $other['extrauserinfo'] = ['method' => $method];
         }
-        \core\event\user_loggedin::create([
+        $event = \core\event\user_loggedin::create([
             'userid' => $user->id,
             'objectid' => $user->id,
             'other' => $other,
-        ])->trigger();
+        ]);
+        // PHP does not let a CLI process change its session id, so pass it to the observer.
+        observer::handle_login($event, $this->sid);
     }
 
     /**
@@ -123,14 +111,6 @@ final class observer_test extends \advanced_testcase {
      * @return void
      */
     public function test_no_session_id_sets_no_cookie(): void {
-        try {
-            @session_id('');
-        } catch (\Throwable $e) {
-            $this->markTestSkipped('The PHP session id cannot be cleared in this environment.');
-        }
-        if (session_id() !== '') {
-            $this->markTestSkipped('A PHP session is active, so its id would be used.');
-        }
         $user = $this->getDataGenerator()->create_user();
         $this->submit_form(true);
 
