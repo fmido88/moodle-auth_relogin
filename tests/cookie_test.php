@@ -296,27 +296,91 @@ final class cookie_test extends \advanced_testcase {
     }
 
     /**
-     * The newest session of the user is returned.
+     * The device choice cookie name is built from the relogin cookie name.
      *
      * @return void
      */
-    public function test_get_latest_user_sid(): void {
-        $user = $this->getDataGenerator()->create_user();
-        $other = $this->getDataGenerator()->create_user();
+    public function test_get_choice_name(): void {
+        global $SITE;
+        $SITE->shortname = 'MySite1';
+        $this->assertSame('ReLoginMoodleMySite1Choice', cookie::get_choice_name());
+        $this->assertNotSame(cookie::get_name(), cookie::get_choice_name());
+    }
 
-        $this->assertNull(cookie::get_latest_user_sid($user->id));
+    /**
+     * Without the cookie there is no device choice.
+     *
+     * @return void
+     */
+    public function test_get_device_choice_default_null(): void {
+        $this->assertNull(cookie::get_device_choice());
+    }
 
-        $old = $this->add_session($user->id, time() - 500);
-        $this->assertSame($old, cookie::get_latest_user_sid($user->id));
+    /**
+     * Setting the device choice is reflected in $_COOKIE and read back.
+     *
+     * @return void
+     */
+    public function test_set_and_get_device_choice(): void {
+        $name = cookie::get_choice_name();
 
-        $new = $this->add_session($user->id, time() - 10);
-        $older = $this->add_session($user->id, time() - 300);
-        $this->assertSame($new, cookie::get_latest_user_sid($user->id));
+        cookie::set_device_choice(true);
+        $this->assertSame('1', $_COOKIE[$name]);
+        $this->assertTrue(cookie::get_device_choice());
 
-        // Sessions of other users are ignored.
-        $othersid = $this->add_session($other->id, time());
-        $this->assertSame($new, cookie::get_latest_user_sid($user->id));
-        $this->assertSame($othersid, cookie::get_latest_user_sid($other->id));
-        $this->assertNotSame($older, cookie::get_latest_user_sid($user->id));
+        cookie::set_device_choice(false);
+        $this->assertSame('0', $_COOKIE[$name]);
+        $this->assertFalse(cookie::get_device_choice());
+
+        // The relogin cookie itself is not touched.
+        $this->assertArrayNotHasKey(cookie::get_name(), $_COOKIE);
+    }
+
+    /**
+     * Only the values 0 and 1 are accepted as device choice.
+     *
+     * @dataProvider device_choice_provider
+     * @param mixed $value The raw cookie value.
+     * @param bool|null $expected
+     * @return void
+     */
+    public function test_get_device_choice_values($value, ?bool $expected): void {
+        $_COOKIE[cookie::get_choice_name()] = $value;
+        $this->assertSame($expected, cookie::get_device_choice());
+    }
+
+    /**
+     * Raw cookie values and the choice they give.
+     *
+     * @return array
+     */
+    public static function device_choice_provider(): array {
+        return [
+            'one' => ['1', true],
+            'zero' => ['0', false],
+            'two' => ['2', null],
+            'yes' => ['yes', null],
+            'true' => ['true', null],
+            'empty' => ['', null],
+            'minus one' => ['-1', null],
+            'padded' => [' 1', null],
+            'array' => [['1'], null],
+            'integer one' => [1, null],
+        ];
+    }
+
+    /**
+     * Unsetting the relogin cookie keeps the device choice, that one must survive a logout.
+     *
+     * @return void
+     */
+    public function test_unset_keeps_device_choice(): void {
+        cookie::set('abc');
+        cookie::set_device_choice(false);
+
+        cookie::unset();
+
+        $this->assertArrayNotHasKey(cookie::get_name(), $_COOKIE);
+        $this->assertFalse(cookie::get_device_choice());
     }
 }

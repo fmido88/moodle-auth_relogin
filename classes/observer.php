@@ -48,17 +48,27 @@ class observer {
             return;
         }
 
+        // Without a browser session (CLI, web services) there is no cookie to set.
+        $sid = session_id();
+        if (empty($sid)) {
+            return;
+        }
+
         $user = \core_user::get_user($event->userid);
         if (!auth_plugin_relogin::is_valid_user($user)) {
             return;
         }
 
-        $sid = session_id();
-        if (empty($sid)) {
-            $sid = cookie::get_latest_user_sid($user->id);
-            if (empty($sid)) {
-                return;
-            }
+        $formchoice = remember::get_form_choice();
+        if ($formchoice !== null) {
+            cookie::set_device_choice($formchoice);
+        }
+
+        $other = $event->other;
+        $isrelogin = ($other['extrauserinfo']['method'] ?? '') === 'auth_relogin';
+        if (!remember::should_remember($user->id, $isrelogin)) {
+            cookie::unset();
+            return;
         }
 
         cookie::set($sid);

@@ -435,6 +435,22 @@ final class auth_test extends \advanced_testcase {
     }
 
     /**
+     * A multi-factor authentication pass of the previous session is never carried over, MFA asks again.
+     *
+     * @return void
+     */
+    public function test_relogin_from_cookies_clears_mfa_pass(): void {
+        global $SESSION;
+
+        $user = $this->getDataGenerator()->create_user();
+        $_COOKIE[cookie::get_name()] = $this->add_session($user->id);
+        $SESSION->tool_mfa_authenticated = true;
+
+        $this->assertTrue(@$this->auth->relogin_from_cookies());
+        $this->assertEmpty($SESSION->tool_mfa_authenticated ?? null);
+    }
+
+    /**
      * Without a cookie nobody is logged in.
      *
      * @return void

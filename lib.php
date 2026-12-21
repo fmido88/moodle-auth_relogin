@@ -35,6 +35,52 @@ function auth_relogin_after_require_login() {
 }
 
 /**
+ * Add the "Keep me logged in" checkbox to login forms (Moodle before 4.4, newer versions use db/hooks.php).
+ *
+ * @return string
+ */
+function auth_relogin_before_footer() {
+    \auth_relogin\remember::add_checkbox_js();
+    return '';
+}
+
+/**
+ * Add the "Keep me logged in" preference page to the user preferences.
+ *
+ * @param navigation_node $navigation
+ * @param stdClass $user
+ * @param context_user $usercontext
+ * @param stdClass $course
+ * @param context_course $coursecontext
+ * @return void
+ */
+function auth_relogin_extend_navigation_user_settings(navigation_node $navigation, $user, $usercontext, $course,
+        $coursecontext) {
+    global $USER;
+    if (!is_enabled_auth('relogin') || !\auth_relogin\remember::is_user_choice_enabled()) {
+        return;
+    }
+    if ($user->id != $USER->id || isguestuser($user)) {
+        return;
+    }
+    $usernode = $navigation->find('useraccount', navigation_node::TYPE_CONTAINER);
+    if (!$usernode) {
+        return;
+    }
+    $usernode->add(get_string('rememberme', 'auth_relogin'), new moodle_url('/auth/relogin/preferences.php'),
+        navigation_node::TYPE_SETTING, null, 'auth_relogin_preferences');
+}
+
+/**
+ * Definition of the user preferences of this plugin.
+ *
+ * @return array
+ */
+function auth_relogin_user_preferences() {
+    return \auth_relogin\remember::get_preference_definition();
+}
+
+/**
  * Apply re-logging in the user using cookies.
  */
 function auth_relogin_apply_login() {

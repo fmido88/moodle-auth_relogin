@@ -12,15 +12,40 @@ Sessions are looked up through the Moodle session manager, so any session store 
 
 ## Settings ##
 
-- **Apply for login page**: also log the user in again when they open the login page.
-- **Login the user from any page**: also check on pages that call require_login() for courses that allow guests.
+- **Also on the login page**: also log the user in again when they open the login page.
+- **Also on pages open to guests**: also log the user in again on pages they could open as a guest (courses with guest access, "Auto-login guests"), instead of letting them browse as a guest.
 - **Cookie lifetime**: how long the relogin cookie is kept (default 30 days). The user is only logged in again while the session itself has not timed out, so set `sessiontimeout` accordingly.
+- **Let users choose**: adds a "Keep me logged in" checkbox to login forms and a preference page (Preferences > Keep me logged in). If disabled, everybody is kept logged in.
+- **Keep users logged in by default**: the default when a user did not choose.
+
+## Keep me logged in ##
+
+When users may choose, whether a login keeps the user logged in is decided in this order:
+
+1. The "Keep me logged in" checkbox of the submitted login form.
+2. The last choice made with that checkbox on the same device (a small cookie).
+3. The user's preference (Preferences > Keep me logged in).
+4. The site default.
+
+The checkbox is added by JavaScript to every form posting to `login/index.php` that has a password field, so it works with any theme, the login block and login forms in popups. Logins without that form (OAuth 2, SSO, a form where JavaScript did not run) use 2-4. On the login form the checkbox starts ticked or not from the device's last choice, otherwise the site default.
+
+Changing the preference takes effect at the next login; it does not remove cookies already stored on other devices.
+
+## Multi-factor authentication ##
+
+An automatic login starts a new session, so `tool_mfa` asks for the other factors again, as after a normal login. The plugin does not bypass MFA.
 
 ## Logs ##
 
 Every automatic login triggers the event `\auth_relogin\event\user_relogged_in`. The standard "User has logged in" event of that login carries `extrauserinfo.method = auth_relogin`.
 
 ## Changes ##
+
+### 1.4.1 ###
+- "Keep me logged in" checkbox on all login forms (any theme) and a user preference, with a site default (#2).
+- The relogin cookie is only set for logins in a browser session.
+- Clearer texts for the login page and guest page settings.
+- Privacy provider exports the new preference.
 
 ### 1.4 ###
 - Sessions are read through the session manager, so redis and other session stores work (#6, #7 by @dmitriim).

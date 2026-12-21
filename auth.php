@@ -216,6 +216,8 @@ class auth_plugin_relogin extends auth_plugin_base {
         if (!empty($SESSION->has_timed_out)) {
             unset($SESSION->has_timed_out);
         }
+        // Never carry a multi-factor authentication pass into the new login, MFA must ask again.
+        unset($SESSION->tool_mfa_authenticated);
 
         $user = complete_user_login($user, ['method' => 'auth_relogin']);
         if (empty($user->id) || isguestuser($user)) {

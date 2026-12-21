@@ -111,6 +111,41 @@ class cookie {
     }
 
     /**
+     * Name of the cookie that remembers the last "Keep me logged in" choice on this device.
+     *
+     * @return string
+     */
+    public static function get_choice_name(): string {
+        return self::get_name() . 'Choice';
+    }
+
+    /**
+     * Remember the last "Keep me logged in" choice on this device for one year.
+     *
+     * @param bool $remember
+     * @return void
+     */
+    public static function set_device_choice(bool $remember): void {
+        $name = self::get_choice_name();
+        $value = $remember ? '1' : '0';
+        self::send($name, $value, self::get_options(time() + YEARSECS));
+        $_COOKIE[$name] = $value;
+    }
+
+    /**
+     * The last "Keep me logged in" choice on this device, null if none.
+     *
+     * @return bool|null
+     */
+    public static function get_device_choice(): ?bool {
+        $name = self::get_choice_name();
+        if (!isset($_COOKIE[$name]) || !in_array($_COOKIE[$name], ['0', '1'], true)) {
+            return null;
+        }
+        return $_COOKIE[$name] === '1';
+    }
+
+    /**
      * Send the cookie header if it is still possible.
      *
      * @param string $name
@@ -146,30 +181,5 @@ class cookie {
             return null;
         }
         return $session;
-    }
-
-    /**
-     * Get the session id of the user's newest session.
-     *
-     * @param int $userid
-     * @return string|null
-     */
-    public static function get_latest_user_sid(int $userid): ?string {
-        global $DB;
-        if (method_exists(\core\session\manager::class, 'get_sessions_by_userid')) {
-            $sessions = \core\session\manager::get_sessions_by_userid($userid);
-        } else {
-            $sessions = $DB->get_records('sessions', ['userid' => $userid], '', 'id, sid, timemodified');
-        }
-        $latest = null;
-        foreach ($sessions as $session) {
-            if (empty($session->sid)) {
-                continue;
-            }
-            if ($latest === null || $session->timemodified > $latest->timemodified) {
-                $latest = $session;
-            }
-        }
-        return $latest ? $latest->sid : null;
     }
 }

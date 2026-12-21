@@ -30,6 +30,9 @@ require_once($CFG->dirroot . '/auth/relogin/lib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     ::auth_relogin_apply_login
  * @covers     ::auth_relogin_after_require_login
+ * @covers     ::auth_relogin_before_footer
+ * @covers     ::auth_relogin_extend_navigation_user_settings
+ * @covers     ::auth_relogin_user_preferences
  */
 final class lib_test extends \advanced_testcase {
 
@@ -137,5 +140,142 @@ final class lib_test extends \advanced_testcase {
      */
     public function test_after_require_login_in_cli(): void {
         $this->assert_nobody_logged_in('auth_relogin_after_require_login');
+    }
+
+    /**
+     * The footer callback for old Moodle versions adds nothing to the output.
+     *
+     * @return void
+     */
+    public function test_before_footer_returns_empty_string(): void {
+        $this->assertSame('', auth_relogin_before_footer());
+    }
+
+    /**
+     * The user preferences are the ones of the remember helper.
+     *
+     * @return void
+     */
+    public function test_user_preferences(): void {
+        $preferences = auth_relogin_user_preferences();
+
+        $this->assertSame([remember::PREFERENCE], array_keys($preferences));
+        $this->assertSame(
+            array_keys(remember::get_preference_definition()[remember::PREFERENCE]),
+            array_keys($preferences[remember::PREFERENCE])
+        );
+    }
+
+    /**
+     * Build a navigation tree with the user account container.
+     *
+     * @return \navigation_node[] The root and the user account container.
+     */
+    private function build_navigation(): array {
+        $root = new \navigation_node([
+            'text' => 'Root',
+            'key' => 'root',
+            'type' => \navigation_node::TYPE_SYSTEM,
+        ]);
+        $container = $root->add('Account', null, \navigation_node::TYPE_CONTAINER, null, 'useraccount');
+        return [$root, $container];
+    }
+
+    /**
+     * Call the user settings navigation callback.
+     *
+     * @param \navigation_node $root
+     * @param \stdClass $user The user whose preferences are shown.
+     * @return void
+     */
+    private function extend_navigation(\navigation_node $root, \stdClass $user): void {
+        auth_relogin_extend_navigation_user_settings($root, $user, \context_user::instance($user->id),
+            get_course(SITEID), \context_course::instance(SITEID));
+    }
+
+    /**
+     * Users see the preference link on their own preferences page.
+     *
+     * @return void
+     */
+    public function test_extend_navigation_own_user(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        [$root, $container] = $this->build_navigation();
+
+        $this->extend_navigation($root, $user);
+
+        $node = $container->get('auth_relogin_preferences');
+        $this->assertInstanceOf(\navigation_node::class, $node);
+        $this->assertSame(get_string('rememberme', 'auth_relogin'), $node->text);
+        $this->assertSame(\navigation_node::TYPE_SETTING, $node->type);
+        $this->assertSame('/auth/relogin/preferences.php', $node->action->out_as_local_url(false));
+    }
+
+    /**
+     * Nobody sees the link on the preferences page of another user.
+     *
+     * @return void
+     */
+    public function test_extend_navigation_other_user(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $other = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        [$root, $container] = $this->build_navigation();
+
+        $this->extend_navigation($root, $other);
+
+        $this->assertFalse($container->get('auth_relogin_preferences'));
+    }
+
+    /**
+     * The link is not added when users cannot choose.
+     *
+     * @return void
+     */
+    public function test_extend_navigation_user_choice_disabled(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        set_config('userchoice', 0, 'auth_relogin');
+        [$root, $container] = $this->build_navigation();
+
+        $this->extend_navigation($root, $user);
+
+        $this->assertFalse($container->get('auth_relogin_preferences'));
+    }
+
+    /**
+     * The link is not added when the plugin is not enabled.
+     *
+     * @return void
+     */
+    public function test_extend_navigation_plugin_disabled(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        set_config('auth', 'email');
+        [$root, $container] = $this->build_navigation();
+
+        $this->extend_navigation($root, $user);
+
+        $this->assertFalse($container->get('auth_relogin_preferences'));
+    }
+
+    /**
+     * Nothing is added when the user account container does not exist.
+     *
+     * @return void
+     */
+    public function test_extend_navigation_without_container(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $root = new \navigation_node([
+            'text' => 'Root',
+            'key' => 'root',
+            'type' => \navigation_node::TYPE_SYSTEM,
+        ]);
+
+        $this->extend_navigation($root, $user);
+
+        $this->assertFalse($root->find('auth_relogin_preferences', null));
     }
 }
