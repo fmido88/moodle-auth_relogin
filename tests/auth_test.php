@@ -450,7 +450,8 @@ final class auth_test extends \advanced_testcase {
         $SESSION->has_timed_out = true;
 
         $this->assertTrue(@$this->auth->relogin_from_cookies());
-        $this->assertObjectNotHasProperty('has_timed_out', $SESSION);
+        // Not assertObjectNotHasProperty(): older PHPUnit versions (Moodle 4.1) do not have it.
+        $this->assertFalse(property_exists($SESSION, 'has_timed_out'));
     }
 
     /**
