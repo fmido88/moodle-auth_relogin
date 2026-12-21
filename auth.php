@@ -225,7 +225,12 @@ class auth_plugin_relogin extends auth_plugin_base {
 
         // Logging in creates a new session, so the old one is not needed any more.
         if ($sid !== session_id()) {
-            \core\session\manager::destroy($sid);
+            if (method_exists(\core\session\manager::class, 'destroy')) {
+                \core\session\manager::destroy($sid);
+            } else {
+                // Moodle before 4.4.
+                \core\session\manager::kill_session($sid);
+            }
         }
         \core\session\manager::apply_concurrent_login_limit($user->id, session_id());
 

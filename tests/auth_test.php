@@ -81,7 +81,24 @@ final class auth_test extends \advanced_testcase {
             'firstip' => '127.0.0.1',
             'lastip' => '127.0.0.1',
         ]);
+        $this->add_session_file($sid);
         return $sid;
+    }
+
+    /**
+     * Older Moodle versions use the file session handler in PHPUnit, which needs the session file to exist.
+     *
+     * @param string $sid
+     * @return void
+     */
+    private function add_session_file(string $sid): void {
+        global $CFG;
+        if (ltrim(\core\session\manager::get_handler_class(), '\\') !== 'core\session\file') {
+            return;
+        }
+        $dir = !empty($CFG->session_file_save_path) ? $CFG->session_file_save_path : $CFG->dataroot . '/sessions';
+        check_dir_exists($dir);
+        touch($dir . '/sess_' . $sid);
     }
 
     /**
@@ -90,6 +107,9 @@ final class auth_test extends \advanced_testcase {
      * @return void
      */
     private function enable_logstore(): void {
+        // On databases where tests are reset by a rollback (PostgreSQL), the log store keeps events
+        // until the transaction ends, so they would never be found.
+        $this->preventResetByRollback();
         set_config('enabled_stores', 'logstore_standard', 'tool_log');
         set_config('buffersize', 0, 'logstore_standard');
         set_config('logguests', 1, 'logstore_standard');
