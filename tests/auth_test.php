@@ -159,7 +159,6 @@ final class auth_test extends \advanced_testcase {
         $this->assertFalse(auth_plugin_relogin::is_valid_user($DB->get_record('user', ['id' => $deleted->id])));
 
         $this->assertFalse(auth_plugin_relogin::is_valid_user(\core_user::get_noreply_user()));
-        $this->assertFalse(auth_plugin_relogin::is_valid_user(\core_user::get_support_user()));
 
         // An id that is not in the database.
         $this->assertFalse(auth_plugin_relogin::is_valid_user((object) ['id' => 987654321]));

@@ -89,8 +89,8 @@ final class user_relogged_in_test extends \advanced_testcase {
         $url = $event->get_url();
 
         $this->assertInstanceOf(\moodle_url::class, $url);
-        $this->assertSame('/user/profile.php', $url->get_path());
-        $this->assertEquals($user->id, $url->get_param('id'));
+        $expected = new \moodle_url('/user/profile.php', ['id' => $user->id]);
+        $this->assertSame($expected->out(false), $url->out(false));
     }
 
     /**
