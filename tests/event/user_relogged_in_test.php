@@ -26,7 +26,6 @@ namespace auth_relogin\event;
  * @covers     \auth_relogin\event\user_relogged_in
  */
 final class user_relogged_in_test extends \advanced_testcase {
-
     /**
      * The event created for a user has the expected data and can be triggered.
      *

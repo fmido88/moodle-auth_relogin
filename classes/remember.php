@@ -173,7 +173,7 @@ class remember {
                 'null' => NULL_ALLOWED,
                 'default' => null,
                 'choices' => [0, 1],
-                'permissioncallback' => function($user, $preferencename) {
+                'permissioncallback' => function ($user, $preferencename) {
                     global $USER;
                     return $user->id == $USER->id && !isguestuser($user);
                 },

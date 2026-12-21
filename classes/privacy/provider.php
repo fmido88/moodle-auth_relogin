@@ -29,9 +29,8 @@ use core_privacy\local\request\writer;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements
-        \core_privacy\local\metadata\provider,
-        \core_privacy\local\request\user_preference_provider {
-
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\user_preference_provider {
     /**
      * Describe the stored data.
      *
@@ -39,8 +38,10 @@ class provider implements
      * @return collection
      */
     public static function get_metadata(collection $collection): collection {
-        $collection->add_user_preference(remember::PREFERENCE,
-            'privacy:metadata:preference:' . remember::PREFERENCE);
+        $collection->add_user_preference(
+            remember::PREFERENCE,
+            'privacy:metadata:preference:' . remember::PREFERENCE
+        );
         return $collection;
     }
 
@@ -53,8 +54,12 @@ class provider implements
     public static function export_user_preferences(int $userid) {
         $preference = remember::get_user_preference($userid);
         if ($preference !== null) {
-            writer::export_user_preference('auth_relogin', remember::PREFERENCE, transform::yesno($preference),
-                get_string('rememberme', 'auth_relogin'));
+            writer::export_user_preference(
+                'auth_relogin',
+                remember::PREFERENCE,
+                transform::yesno($preference),
+                get_string('rememberme', 'auth_relogin')
+            );
         }
     }
 }

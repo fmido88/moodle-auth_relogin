@@ -54,8 +54,13 @@ function auth_relogin_before_footer() {
  * @param context_course $coursecontext
  * @return void
  */
-function auth_relogin_extend_navigation_user_settings(navigation_node $navigation, $user, $usercontext, $course,
-        $coursecontext) {
+function auth_relogin_extend_navigation_user_settings(
+    navigation_node $navigation,
+    $user,
+    $usercontext,
+    $course,
+    $coursecontext
+) {
     global $USER;
     if (!is_enabled_auth('relogin') || !\auth_relogin\remember::is_user_choice_enabled()) {
         return;
@@ -67,8 +72,13 @@ function auth_relogin_extend_navigation_user_settings(navigation_node $navigatio
     if (!$usernode) {
         return;
     }
-    $usernode->add(get_string('rememberme', 'auth_relogin'), new moodle_url('/auth/relogin/preferences.php'),
-        navigation_node::TYPE_SETTING, null, 'auth_relogin_preferences');
+    $usernode->add(
+        get_string('rememberme', 'auth_relogin'),
+        new moodle_url('/auth/relogin/preferences.php'),
+        navigation_node::TYPE_SETTING,
+        null,
+        'auth_relogin_preferences'
+    );
 }
 
 /**

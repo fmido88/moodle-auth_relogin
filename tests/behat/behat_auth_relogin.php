@@ -29,7 +29,6 @@ use Behat\Mink\Exception\ExpectationException;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class behat_auth_relogin extends behat_base {
-
     /**
      * Delete the Moodle session cookie from the browser, as if the browser was closed.
      *

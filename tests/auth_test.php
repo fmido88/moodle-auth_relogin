@@ -33,7 +33,6 @@ require_once($CFG->dirroot . '/auth/relogin/auth.php');
  * @covers     \auth_plugin_relogin
  */
 final class auth_test extends \advanced_testcase {
-
     /** @var auth_plugin_relogin The plugin under test. */
     private $auth;
 

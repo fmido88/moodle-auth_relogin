@@ -26,7 +26,6 @@ namespace auth_relogin;
  * @covers     \auth_relogin\observer
  */
 final class observer_test extends \advanced_testcase {
-
     /** @var string The session id the simulated login happens in, empty for none. */
     private string $sid = '';
 

@@ -26,7 +26,6 @@ namespace auth_relogin;
  * @covers     \auth_relogin\cookie
  */
 final class cookie_test extends \advanced_testcase {
-
     /** @var string The site short name before the test changed it. */
     private $originalshortname;
 

@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
-require_once($CFG->libdir.'/authlib.php');
+require_once($CFG->libdir . '/authlib.php');
 
 use auth_relogin\cookie;
 
@@ -32,7 +32,6 @@ use auth_relogin\cookie;
  * Authentication class for relogin.
  */
 class auth_plugin_relogin extends auth_plugin_base {
-
     /**
      * Set the properties of the instance.
      */
@@ -146,7 +145,7 @@ class auth_plugin_relogin extends auth_plugin_base {
         if (!empty(get_config('auth_relogin', 'loginpage'))) {
             $done = $this->pre_loginpage_hook();
             if ($done) {
-                require_once($CFG->dirroot.'/login/lib.php');
+                require_once($CFG->dirroot . '/login/lib.php');
                 $redirect = core_login_get_return_url();
                 redirect(new \moodle_url($redirect));
             }
@@ -249,7 +248,7 @@ class auth_plugin_relogin extends auth_plugin_base {
             || isguestuser($user)
             || !empty($user->deleted)
             || !empty($user->suspended)
-            ) {
+        ) {
             return false;
         }
         return true;

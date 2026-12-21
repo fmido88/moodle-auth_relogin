@@ -26,7 +26,6 @@ namespace auth_relogin;
  * @covers     \auth_relogin\remember
  */
 final class remember_test extends \advanced_testcase {
-
     /**
      * Enable the plugin and start from a clean request.
      *
@@ -209,8 +208,15 @@ final class remember_test extends \advanced_testcase {
      * @param bool $expected
      * @return void
      */
-    public function test_should_remember(?bool $userchoice, ?bool $sitedefault, bool $isrelogin, ?bool $form,
-            ?string $device, ?int $preference, bool $expected): void {
+    public function test_should_remember(
+        ?bool $userchoice,
+        ?bool $sitedefault,
+        bool $isrelogin,
+        ?bool $form,
+        ?string $device,
+        ?int $preference,
+        bool $expected
+    ): void {
         $user = $this->getDataGenerator()->create_user();
         if ($userchoice !== null) {
             set_config('userchoice', (int)$userchoice, 'auth_relogin');

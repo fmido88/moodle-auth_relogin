@@ -35,7 +35,6 @@ require_once($CFG->dirroot . '/auth/relogin/lib.php');
  * @covers     ::auth_relogin_user_preferences
  */
 final class lib_test extends \advanced_testcase {
-
     /**
      * Start with a valid session cookie and nobody logged in.
      *
@@ -189,8 +188,13 @@ final class lib_test extends \advanced_testcase {
      * @return void
      */
     private function extend_navigation(\navigation_node $root, \stdClass $user): void {
-        auth_relogin_extend_navigation_user_settings($root, $user, \context_user::instance($user->id),
-            get_course(SITEID), \context_course::instance(SITEID));
+        auth_relogin_extend_navigation_user_settings(
+            $root,
+            $user,
+            \context_user::instance($user->id),
+            get_course(SITEID),
+            \context_course::instance(SITEID)
+        );
     }
 
     /**

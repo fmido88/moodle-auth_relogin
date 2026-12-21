@@ -21,7 +21,9 @@
  * @copyright  2023 Mo Farouk <phun.for.physics@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace auth_relogin;
+
 use auth_plugin_relogin;
 
 /**
@@ -32,7 +34,6 @@ use auth_plugin_relogin;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class observer {
-
     /**
      * Save the relogin cookie after any successful login (including oauth2 and
      * others that don't call user_authenticated_hook).

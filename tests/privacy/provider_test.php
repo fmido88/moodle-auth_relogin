@@ -31,7 +31,6 @@ use core_privacy\local\request\writer;
  * @covers     \auth_relogin\privacy\provider
  */
 final class provider_test extends \core_privacy\tests\provider_testcase {
-
     /**
      * The provider declares its data and exports user preferences.
      *
