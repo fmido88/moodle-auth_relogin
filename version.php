@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_relogin';
-$plugin->release = '1.4.1';
-$plugin->version = 2026122101;
+$plugin->release = '1.4.2';
+$plugin->version = 2026122200;
 $plugin->requires = 2021051700;
 $plugin->maturity = MATURITY_STABLE;

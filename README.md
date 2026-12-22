@@ -41,6 +41,10 @@ Every automatic login triggers the event `\auth_relogin\event\user_relogged_in`.
 
 ## Changes ##
 
+### 1.4.2 ###
+- Fix: the automatic login failed with an exception on Moodle older than 4.4.
+- Tests run on older Moodle versions and on PostgreSQL.
+
 ### 1.4.1 ###
 - "Keep me logged in" checkbox on all login forms (any theme) and a user preference, with a site default (#2).
 - The relogin cookie is only set for logins in a browser session.
