@@ -28,4 +28,5 @@ $plugin->component = 'auth_relogin';
 $plugin->release = '1.4.2';
 $plugin->version = 2026122200;
 $plugin->requires = 2021051700;
+$plugin->supported = [311, 502];
 $plugin->maturity = MATURITY_STABLE;
